@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>منصة الاستثمار الذكي</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:Arial;background:linear-gradient(135deg,#1e3c72,#2a5298);color:white;margin:0;text-align:center;}
+.logo{font-size:32px;padding:20px;font-weight:bold;text-shadow:1px 1px 5px #000;}
+.box{background:linear-gradient(145deg,#ffffff,#f0f0f0);color:#000;padding:25px 30px;border-radius:25px;width:90%;max-width:520px;margin:30px auto;position:relative;box-shadow:0 10px 25px rgba(0,0,0,0.3),0 0 40px rgba(42,82,152,0.5);transition:transform 0.3s ease,box-shadow 0.3s ease;}
+.box:hover{transform:translateY(-5px);box-shadow:0 15px 30px rgba(0,0,0,0.4),0 0 60px rgba(42,82,152,0.7);}
+input,select{width:90%;padding:12px;margin:12px 0;font-size:16px;border-radius:12px;border:1px solid #ccc;outline:none;transition:all 0.3s ease;}
+input:focus,select:focus{border-color:#2a5298;box-shadow:0 0 10px rgba(42,82,152,0.5);}
+button{padding:12px 25px;margin:10px;cursor:pointer;background:linear-gradient(135deg,#1e3c72,#2a5298);color:white;border:none;border-radius:15px;font-weight:bold;font-size:16px;transition:all 0.3s ease;}
+button:hover{background:linear-gradient(135deg,#2a5298,#1e3c72);transform:scale(1.05);}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.menu button{font-size:18px;padding:15px;}
+.hidden{display:none;}
+.closeBtn{position:absolute;top:10px;right:10px;font-size:22px;font-weight:bold;background:red;color:white;border:none;border-radius:50%;width:35px;height:35px;cursor:pointer;line-height:32px;box-shadow:0 5px 15px rgba(0,0,0,0.3);transition:all 0.2s ease;}
+.closeBtn:hover{background:darkred;transform:scale(1.1);}
+#chatBox{max-height:200px;overflow-y:auto;background:#f1f1f1;padding:10px;border-radius:12px;margin-top:10px;text-align:left;}
+#chatBox p{margin:5px 0;}
+.errorMessage{color:red;margin-top:5px;}
+.successMessage{color:green;margin-top:5px;}
+</style>
+</head>
+<body>
+
+<div class="logo">🏛️ منصة الاستثمار الذكي</div>
+
+<div class="box" id="loginPage">
+<h2>تسجيل الدخول</h2>
+<input id="user" placeholder="اسم المستخدم">
+<input id="pass" type="password" placeholder="كلمة المرور">
+<div id="error" class="errorMessage"></div>
+<button onclick="login()">دخول</button>
+</div>
+
+<div id="home" class="hidden">
+<div class="menu">
+<button onclick="openBox('new')">📩 طلب جديد</button>
+<button onclick="openBox('license')">📝 إصدار رخصة</button>
+<button onclick="openBox('renew')">🔄 تجديد الرخصة</button>
+<button onclick="openBox('track')">🔍 تتبع الطلب</button>
+<button onclick="openBox('card')">💳 بطاقة مستثمر</button>
+<button onclick="openBox('old')">📂 الطلبات السابقة</button>
+<button onclick="openBox('services')">❓ استعلام</button>
+<button onclick="openBox('chat')">💬 دردشة</button>
+</div>
+</div>
+
+<!-- طلب جديد -->
+<div id="new" class="box hidden">
+<button class="closeBtn" onclick="closeBox(this)">×</button>
+<h3>طلب جديد</h3>
+<input id="newName" placeholder="الاسم">
+<input id="newProject" placeholder="اسم المشروع">
+<div id="newError" class="errorMessage"></div>
+<div id="newSuccess" class="successMessage"></div>
+<button onclick="submitNewRequest()">إرسال</button>
+</div>
+
+<!-- إصدار رخصة -->
+<div id="license" class="box hidden">
+<button class="closeBtn" onclick="closeBox(this)">×</button>
+<h3>إصدار رخصة</h3>
+<input id="name" placeholder="اسم المرخص">
+<input id="activity" placeholder="النشاط">
+<div id="licenseError" class="errorMessage"></div>
+<div id="licenseResult" class="successMessage"></div>
+<button onclick="generateLicense()">إصدار</button>
+<button onclick="downloadPDF()">تحميل PDF</button>
+</div>
+
+<!-- تجديد الرخصة -->
+<div id="renew" class="box hidden">
+<button class="closeBtn" onclick="closeBox(this)">×</button>
+<h3>تجديد رخصة</h3>
+<input id="renewId" placeholder="رقم الرخصة">
+<div id="renewError" class="errorMessage"></div>
+<button onclick="renewLicense()">تجديد</button>
+</div>
+
+<!-- تتبع الطلب -->
+<div id="track" class="box hidden">
+<button class="closeBtn" onclick="closeBox(this)">×</button>
+<h3>تتبع الطلب</h3>
+<input id="trackId" placeholder="رقم الطلب">
+<div id="trackError" class="errorMessage"></div>
+<div id="trackResult" class="successMessage"></div>
+<button onclick="track()">تتبع</button>
+</div>
+
+<!-- بطاقة مستثمر -->
+<div id="card" class="box hidden">
+<button class="closeBtn" onclick="closeBox(this)">×</button>
+<h3>بطاقة مستثمر</h3>
+<input id="cardName" placeholder="الاسم">
+<div id="cardError" class="errorMessage"></div>
+<div id="cardResult" class="successMessage"></div>
+<button onclick="createCard()">إنشاء</button>
+</div>
+
+<!-- الطلبات السابقة -->
+<div id="old" class="box hidden">
+<button class="closeBtn" onclick="closeBox(this)">×</button>
+<h3>الطلبات السابقة</h3>
+<ul id="oldList"></ul>
+</div>
+
+<!-- استعلام -->
+<div id="services" class="box hidden">
+<button class="closeBtn" onclick="closeBox(this)">×</button>
+<h3>استعلام</h3>
+<select id="serviceType"><option value="license">رخصة</option><option value="fees">رسوم</option><option value="requests">طلبات</option></select>
+<input id="serviceInput" placeholder="ادخل الرقم">
+<div id="serviceError" class="errorMessage"></div>
+<div id="serviceResult" class="successMessage"></div>
+<button onclick="service()">استعلام</button>
+</div>
+
+<!-- دردشة -->
+<div id="chat" class="box hidden">
+<button class="closeBtn" onclick="closeBox(this)">×</button>
+<h3>دردشة</h3>
+<input id="chatInput">
+<div id="chatError" class="errorMessage"></div>
+<div id="chatBox"></div>
+<button onclick="chat()">إرسال</button>
+</div>
+
+<script>
+// تخزين الطلبات السابقة
+let previousRequests = [];
+
+// تسجيل الدخول
+function login(){
+let u=document.getElementById("user").value.trim();
+let p=document.getElementById("pass").value.trim();
+let err=document.getElementById("error");
+err.innerText="";
+if(!u){err.innerText="يرجى إدخال اسم المستخدم"; return;}
+if(!p){err.innerText="يرجى إدخال كلمة المرور"; return;}
+if(u==="admin"&&p==="1234"){document.getElementById("loginPage").style.display="none";document.getElementById("home").classList.remove("hidden");}
+else{err.innerText="بيانات خاطئة ❌";}
+}
+
+// فتح وغلق النماذج
+function openBox(id){document.querySelectorAll(".box").forEach(b=>b.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");}
+function closeBox(btn){btn.parentElement.classList.add("hidden");}
+
+// طلب جديد
+function submitNewRequest(){
+let name=document.getElementById("newName").value.trim();
+let project=document.getElementById("newProject").value.trim();
+let err=document.getElementById("newError");
+let success=document.getElementById("newSuccess");
+err.innerText=""; success.innerText="";
+if(!name){err.innerText="يرجى ملء الاسم"; return;}
+if(!project){err.innerText="يرجى ملء اسم المشروع"; return;}
+success.innerText="✅ تم إرسال الطلب بنجاح";
+// إضافة الطلب للطلبات السابقة
+previousRequests.push({name, project});
+updateOldList();
+document.getElementById("newName").value=""; document.getElementById("newProject").value="";
+}
+
+// تحديث الطلبات السابقة
+function updateOldList(){
+let list = document.getElementById("oldList");
+list.innerHTML = "";
+previousRequests.forEach((r,i)=>{
+let li = document.createElement("li");
+li.innerText=`${i+1}. ${r.name} - ${r.project}`;
+list.appendChild(li);
+});
+}
+
+// إصدار الرخصة
+let currentLicense=null;
+function generateLicense(){
+let name=document.getElementById("name").value.trim();
+let activity=document.getElementById("activity").value.trim();
+let err=document.getElementById("licenseError"); let res=document.getElementById("licenseResult");
+err.innerText=""; res.innerText="";
+if(!name){err.innerText="يرجى ملء اسم المرخص"; return;}
+if(!activity){err.innerText="يرجى ملء النشاط"; return;}
+let id=Math.floor(Math.random()*10000);
+currentLicense={name,activity,id};
+res.innerHTML="✅ تم إصدار رخصة باسم "+name+"<br>النشاط: "+activity+"<br>رقم: "+id;
+document.getElementById("name").value=""; document.getElementById("activity").value="";
+}
+function downloadPDF(){
+if(!currentLicense){alert("قم بإصدار الرخصة أولاً!"); return;}
+const { jsPDF } = window.jspdf;
+let doc=new jsPDF();
+doc.setFontSize(20); doc.text("منصة الاستثمار الذكي",20,20);
+doc.setFontSize(16); doc.text("اسم المرخص: "+currentLicense.name,20,40);
+doc.text("النشاط: "+currentLicense.activity,20,50);
+doc.text("رقم الرخصة: "+currentLicense.id,20,60);
+doc.save("الرخصة.pdf");
+}
+
+// تجديد الرخصة
+function renewLicense(){
+let id=document.getElementById("renewId").value.trim();
+let err=document.getElementById("renewError"); err.innerText=""; err.style.color="red";
+if(!id){err.innerText="يرجى إدخال رقم الرخصة"; return;}
+err.style.color="green"; err.innerText="✅ تم تجديد الرخصة بنجاح";
+document.getElementById("renewId").value="";
+}
+
+// تتبع الطلب
+function track(){
+let id=document.getElementById("trackId").value.trim();
+let err=document.getElementById("trackError");
+let res=document.getElementById("trackResult");
+err.innerText=""; res.innerText="";
+if(!id){err.innerText="يرجى إدخال رقم الطلب"; return;}
+res.innerText="✅ الطلب قيد المراجعة";
+document.getElementById("trackId").value="";
+}
+
+// بطاقة مستثمر
+function createCard(){
+let name=document.getElementById("cardName").value.trim();
+let err=document.getElementById("cardError");
+let res=document.getElementById("cardResult");
+err.innerText=""; res.innerText="";
+if(!name){err.innerText="يرجى إدخال الاسم"; return;}
+res.innerText="✅ تم إنشاء بطاقة باسم "+name;
+document.getElementById("cardName").value="";
+}
+
+// استعلام
+function service(){
+let type=document.getElementById("serviceType").value;
+let input=document.getElementById("serviceInput").value.trim();
+let err=document.getElementById("serviceError"); let res=document.getElementById("serviceResult");
+err.innerText=""; res.innerText="";
+if(!input){err.innerText="يرجى إدخال الرقم"; return;}
+if(type==="license")res.innerText="✅ الرخصة سارية";
+if(type==="fees")res.innerText="✅ تم الدفع";
+if(type==="requests")res.innerText="✅ لديك 2 طلب";
+document.getElementById("serviceInput").value="";
+}
+
+// دردشة
+function chat(){
+let input=document.getElementById("chatInput");
+let msg=input.value.trim();
+let err=document.getElementById("chatError"); err.innerText="";
+if(!msg){err.innerText="يرجى كتابة الرسالة"; return;}
+const box=document.getElementById("chatBox");
+box.innerHTML+=`<p>أنت: ${msg}</p>`;
+setTimeout(()=>{box.innerHTML+=`<p>المنصة: تم استلام رسالتك ✅</p>`;box.scrollTop=box.scrollHeight;},500);
+input.value="";
+}
+</script>
+</body>
+</html>
+<script>
+// الزر Enter لكل النماذج
+document.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+        let visibleBox = document.querySelector(".box:not(.hidden)");
+        if(!visibleBox) return;
+
+        switch(visibleBox.id){
+            case "loginPage": login(); break;
+            case "new": submitNewRequest(); break;
+            case "license": generateLicense(); break;
+            case "renew": renewLicense(); break;
+            case "track": track(); break;
+            case "card": createCard(); break;
+            case "services": service(); break;
+            case "chat": chat(); break;
+        }
+    }
+});
+</script>
